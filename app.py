@@ -278,6 +278,9 @@ def create_app(config=None):
         })
         if request.endpoint not in {"index", "robots"} or response.status_code != 200:
             response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        if request.endpoint == "index":
+            # The external map/directions links should not trigger speculative DNS lookups.
+            response.headers["X-DNS-Prefetch-Control"] = "off"
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
@@ -501,7 +504,7 @@ def create_app(config=None):
         ceremony = details(app.config["DETAILS"])["ceremony"]
         map_query = ", ".join(value for value in (ceremony["name"], ceremony["address"]) if value)
         return render_template("index.html", ceremony=ceremony,
-            map_url="https://www.google.com/maps/search/?"+urlencode({"api": 1, "query": map_query}),
+            map_url="https://www.google.com/maps/dir/?"+urlencode({"api": 1, "destination": map_query}),
             map_embed_url="https://www.google.com/maps?"+urlencode({"q": map_query, "output": "embed", "z": 16}))
 
     @app.get("/ceremony.ics")

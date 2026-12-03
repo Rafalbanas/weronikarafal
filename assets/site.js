@@ -424,6 +424,24 @@ document.querySelectorAll('[data-surprise]').forEach((button) => {
   });
 });
 
+// Template contents are inert. Only an explicit click connects to Google.
+const mapConsent = document.querySelector('[data-map-consent]');
+if (mapConsent) {
+  const toggle = mapConsent.querySelector('[data-map-toggle]');
+  const content = document.getElementById('ceremony-map-content');
+  const template = document.getElementById('ceremony-map-template');
+  const setMapEnabled = (enabled) => {
+    if (enabled) content.replaceChildren(template.content.cloneNode(true));
+    else content.replaceChildren();
+    content.hidden = !enabled;
+    toggle.setAttribute('aria-expanded', String(enabled));
+    toggle.textContent = enabled ? toggle.dataset.disable : toggle.dataset.enable;
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => setMapEnabled(content.hidden));
+  window.addEventListener('pagehide', () => setMapEnabled(false));
+}
+
 // Sections are visible by default, including when JS/observers are unavailable.
 // Only sections entering from below receive a one-shot, short reveal.
 const revealSections = [...document.querySelectorAll('[data-reveal]')];

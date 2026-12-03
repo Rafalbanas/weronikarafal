@@ -56,7 +56,8 @@ przyjęcia, kontaktów, gości, RSVP, mediów ani panelu.
 
 Bez fontów sieciowych, obrazów rastrowych i bibliotek animacyjnych. SVG inline
 nie generują dodatkowych żądań. CSS animuje opacity/transform, cache-busting
-zasobów pozostaje oparty na treści. Mapa nadal korzysta z istniejącego lazy iframe.
+zasobów pozostaje oparty na treści. Ramka Map Google jest wstawiana dopiero
+po wyraźnej zgodzie gościa.
 Świadomie zachowano zabezpieczenie no-store aplikacji zamiast osłabiać je dla cache.
 
 Standardowe sprawdzenia:

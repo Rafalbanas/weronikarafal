@@ -41,6 +41,15 @@ Nie widzą cudzych diet, noclegów, uwag, nazwiska osoby towarzyszącej ani kod�
 Własne RSVP jest przypisywane z sesji na serwerze; klient nie wskazuje ID gościa.
 Ponowny zapis aktualizuje jedną odpowiedź zamiast tworzyć duplikaty.
 
+## Mapa Google
+
+Mapa Google na stronie ceremonii jest wyłączona domyślnie. Adres kościoła
+i zwykły odnośnik do trasy działają bez niej. Ramka łączy się z Google
+dopiero po wyborze „Zgadzam się i pokaż mapę Google”; wówczas Google
+otrzymuje m.in. adres IP i może używać własnych cookies. „Wyłącz mapę”
+usuwa ramkę (nie usuwa danych wcześniej zapisanych przez Google).
+Wybór nie jest zapisywany w cookies, `localStorage` ani na serwerze.
+
 ## Sesje i żądania
 
 Sesja ma losowy identyfikator przechowywany w podpisanym cookie; w bazie
