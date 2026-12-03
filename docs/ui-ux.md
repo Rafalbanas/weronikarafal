@@ -60,7 +60,9 @@ Nie zmieniono modelu uprawnień, schematu bazy, CSRF, endpointów, limitów,
 zawartości kalendarza, listy plików wydania ani procedury wdrożenia.
 Prywatne informacje nie trafiają do publicznego podsumowania lub metadanych.
 Nie dodano analityki, reklam, fontów sieciowych ani bibliotek interfejsu.
-Mapa zachowuje istniejący zewnętrzny iframe ładowany leniwie.
+Mapa Google jest osadzana dopiero po wyraźnej zgodzie. Bez niej dostępne
+są adres i zwykły odnośnik do trasy. Zgodę można wycofać przyciskiem
+„Wyłącz mapę”; nie jest zapamiętywana przy kolejnych odsłonach.
 
 Domyślny motyw pozostaje ciemny, zapisany wybór jasnego jest respektowany.
 Natywne formularze i FAQ działają bez JS; `prefers-reduced-motion` wyłącza ruch.

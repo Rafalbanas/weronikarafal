@@ -55,7 +55,7 @@
   </section>
   <section id="zaproszenia" class="admin-invitations">
     <span class="eyebrow">{{ _('Wasza lista') }}</span><h2>{{ _('Zaproszenia i odpowiedzi') }}</h2>
-    <p class="muted">{{ _('Kod pojawia się tylko raz, po utworzeniu lub zresetowaniu zaproszenia. Przekażcie go adresatom wraz z adresem weronikarafal.com/login. Zgubiony kod można łatwo zastąpić nowym. Liczniki dotyczą zaproszeń, nie liczby osób.') }}</p>
+    <p class="muted">{{ _('QR można pobrać po wydaniu nowego kodu lub utworzyć go z posiadanego kodu. Przekażcie gościom kod lub QR wraz z adresem weronikarafal.com/login. Liczniki dotyczą zaproszeń, nie liczby osób.') }}</p>
     {% for person in people %}
     <article id="guest-{{ person.id }}" class="card admin-person">
       <div class="admin-person-heading"><h3>{{ person.name }}{% if person.partner_name %} &amp; {{ person.partner_name }}{% elif person.allows_companion %} {{ _('z osobą towarzyszącą') }}{% endif %}</h3><span class="badge {{ 'badge-yes' if person.active and person.attendance == 'yes' else '' }}">{{ _('Wyłączone') if not person.active else _('Potwierdzone') if person.attendance == 'yes' else _('Nie dotrą') if person.attendance == 'no' else _('Bez odpowiedzi') }}</span></div>
@@ -75,6 +75,17 @@
           <button type="submit" class="button button-small">{{ _('Zapisz dane') }}</button>
         </form>
       </details>
+      {% if person.active %}
+      <details><summary>{{ _('Utwórz QR z posiadanego kodu') }}</summary>
+        <form class="form-stack" method="post" action="{{ url_for('admin_update_guest', guest_id=person.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="qr">
+          <label for="old-code-{{ person.id }}">{{ _('Kod zaproszenia') }}</label>
+          <input id="old-code-{{ person.id }}" name="code" type="password" maxlength="64" required autocapitalize="none" autocomplete="off" spellcheck="false">
+          <p class="field-help">{{ _('Podaj kod 32- lub 48-znakowy. Utworzenie QR nie zmienia kodu ani sesji gości.') }}</p>
+          <button type="submit" class="button button-small">{{ _('Utwórz QR') }}</button>
+        </form>
+      </details>
+      {% endif %}
       <div class="admin-actions">
         <p class="field-help">{{ _('Nowy kod unieważni poprzedni i wyloguje gościa. Odpowiedź RSVP zostanie zachowana.') }}</p>
         <form method="post" action="{{ url_for('admin_update_guest', guest_id=person.id) }}" class="admin-action-buttons">

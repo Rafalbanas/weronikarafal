@@ -444,4 +444,17 @@ html{scrollbar-gutter:stable}
  .guest-grid{grid-template-columns:1fr}.guest-shell{padding-top:2rem}.guest-list .badge{max-width:105px}
  .footer-statement{font-size:clamp(3rem,13vw,4.5rem)}
 }
+.qr-share{display:flex;align-items:flex-start;flex-direction:column;gap:.8rem;margin:1rem 0 1.5rem}
+.invitation-qr{display:block;max-width:100%;height:auto;background:#fff;image-rendering:pixelated}
+.qr-login{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.qr-login h2{font-size:1.4rem;margin:0 0 .4rem}
+.qr-login label{display:block;margin:.75rem 0 .35rem}
+.qr-login input{max-width:100%}
+.qr-camera{display:block;width:100%;max-height:18rem;object-fit:contain;background:#000;margin-top:.75rem}
+.map-consent{margin:1rem 0;border:1px solid var(--line);border-radius:8px;padding:1rem}
+.map-consent .field-help{margin:0 0 .65rem}
+.map-consent .field-help a{text-decoration:underline}
+.map-consent .button{white-space:normal;text-align:center}
+.site-footer .map-privacy-link{margin:.5rem 0;font-size:.8rem}
+.map-privacy-link a{color:inherit;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.date-poster:hover,.secret-star:hover,.secret-heart:hover{transform:none}}
