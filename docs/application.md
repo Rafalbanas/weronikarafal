@@ -33,6 +33,24 @@ Kod jest wyświetlany raz. Uruchom aplikację przez WSGI z lokalną konfiguracj�
 zaufanego hosta. Sesyjne cookies wymagają HTTPS również w podglądzie. Nie
 uruchamiaj serwera developerskiego jako publicznego serwera produkcyjnego.
 
+### Logowanie kodem QR
+
+Po dodaniu zaproszenia lub wygenerowaniu nowego kodu w panelu `/admin`
+kliknij **Pobierz QR (PNG)**. Przekaż go tylko adresatom zaproszenia wraz
+z adresem `https://weronikarafal.com/login`. QR zawiera wyłącznie ten sam
+tekst, który gość mógłby wpisać ręcznie — nie otwiera strony samodzielnie.
+
+Na stronie logowania wybierz **Włącz aparat** albo **Wybierz zdjęcie kodu
+QR** (może to być pobrany PNG), a po odczycie kliknij **Wejdź do strefy
+gości**. Skanowanie wymaga JavaScript, a aparat także bezpiecznego połączenia
+i zgody przeglądarki. Bez aparatu można użyć obrazu; bez JavaScript nadal
+działa wpisanie lub wklejenie tekstowego kodu.
+
+Przy aktywnym zaproszeniu wybierz **Utwórz QR z posiadanego kodu** i wklej
+aktualny kod (nowy 48-znakowy albo starszy 32-znakowy). QR powstanie bez zmiany
+kodu i bez wylogowania gości. Jeśli kod zaginął, wydaj nowy i powiadom gościa:
+dotychczasowe QR, kod i sesje przestaną działać, ale RSVP zostanie.
+
 ### Poprawianie nazwisk bez zmiany kodu
 
 W panelu `/admin`, przy istniejącym zaproszeniu, wybierz „Edytuj dane — kod bez

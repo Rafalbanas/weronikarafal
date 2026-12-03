@@ -240,6 +240,21 @@ Kopie zapasowe: `manage.py backup` obejmuje tylko SQLite. Pliki kopiuj osobno
 Przywracanie rób przy zatrzymanej usłudze, zachowując właściciela i tryby.
 Nie dodawaj katalogu `uploads/` do repozytorium.
 
+## Pierwsze wdrożenie obsługi kodów QR
+
+Przed wdrożeniem przygotuj nowe wersjonowane venv z zatwierdzonym
+`requirements.txt` (`qrcode` i `pypng`), sprawdź je przez `pip check` i zaplanuj
+przełączenie `/opt/weronikarafal/venv` oraz aktualizację `requirements_sha256`
+w `/etc/weronikarafal/deploy.json`. Zachowaj poprzednie venv i konfigurację do
+rollbacku. Z przejrzanego commita zaktualizuj również odbiornik root-owned
+(`deploy/deploy.py` → `/usr/local/sbin/weronikarafal-deploy`, tryb 755),
+zachowując kopię poprzedniej wersji. Lista plików paczki zawiera teraz
+`wedding/qr.py`, `public/assets/jsqr.min.js` i `public/assets/qr-login.js`.
+Funkcja QR nie wymaga migracji bazy. Skaner nie wysyła zdjęć na serwer, więc nie
+trzeba podnosić limitu żądań. Nagłówek `Permissions-Policy` aplikacji zezwala
+na aparat wyłącznie na stronie logowania; zewnętrzna warstwa proxy nie
+powinna nadpisywać go globalną blokadą aparatu.
+
 ## Storage i automatyczna kopia poza serwerem
 
 Konfiguracja `/storage`, kopia zdjęć i filmów przez SSH oraz spójne snapshoty

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="{{ asset_url('site.css') }}">
   <link rel="icon" href="{{ asset_url('favicon.svg') }}" type="image/svg+xml">
   <script src="{{ asset_url('site.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
 </head>
 <body>
   {% macro wedding_mark() -%}

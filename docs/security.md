@@ -23,6 +23,19 @@ zastępuje je nowym formatem. Kod pozostaje wielokrotnego użytku do czasu
 odwołania lub rotacji. Osoba mająca kod może go udostępnić — to sekret, który
 należy przekazywać tylko adresatom zaproszenia. Publiczna rejestracja nie istnieje.
 
+QR to ten sam sekret w postaci obrazu, bez URL i bez danych gościa. Nie
+publikuj go i nie umieszczaj na wspólnych materiałach weselnych. Jest
+generowany na serwerze bez zewnętrznego API; nie trafia do bazy ani katalogu
+publicznego. Zdjęcie i obraz z aparatu są przetwarzane lokalnie przez
+przeglądarkę. Dopiero zatwierdzenie standardowego formularza `/login`
+wysyła kod przez HTTPS, w treści POST chronionego przez CSRF, z tym samym
+limitem prób co przy wpisywaniu ręcznym. Odwołanie lub rotacja kodu
+unieważniają również jego QR. Limit nie zabezpiecza skopiowanego kodu —
+jeżeli obraz dostał się w niepowołane ręce, wymień kod zaproszenia.
+Administrator może ponownie wygenerować QR tylko po podaniu aktualnego kodu
+wybranego zaproszenia w autoryzowanym, limitowanym formularzu POST z CSRF.
+Nie odzyskuje w ten sposób kodu z bazy i nie zmienia zaproszenia ani sesji gości.
+
 Zalogowani goście widzą nazwę zaproszenia i status obecności innych zaproszeń.
 Nie widzą cudzych diet, noclegów, uwag, nazwiska osoby towarzyszącej ani kodów.
 Własne RSVP jest przypisywane z sesji na serwerze; klient nie wskazuje ID gościa.

@@ -6,12 +6,13 @@ import zipfile
 
 SOURCE_FILES = (
     "app.py", "manage.py", "requirements.txt", "index.html",
-    "wedding/__init__.py", "wedding/store.py", "wedding/calendar.py",
+    "wedding/__init__.py", "wedding/store.py", "wedding/calendar.py", "wedding/qr.py",
     "templates/base.html", "templates/login.html", "templates/guest.html", "templates/error.html",
     "templates/admin.html", "templates/admin_login.html", "templates/admin_code.html",
     "templates/media.html",
 )
-ASSET_FILES = ("assets/site.css", "assets/site.js", "assets/favicon.svg")
+ASSET_FILES = ("assets/site.css", "assets/site.js", "assets/favicon.svg",
+               "assets/jsqr.min.js", "assets/qr-login.js")
 
 
 def package(root, output, revision):
