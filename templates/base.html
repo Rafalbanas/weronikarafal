@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="{{ asset_url('site.css') }}">
   <link rel="icon" href="{{ asset_url('favicon.svg') }}" type="image/svg+xml">
   <script src="{{ asset_url('site.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
 </head>
 <body>
   {% macro wedding_mark() -%}
@@ -68,6 +69,9 @@
       <svg class="cat-couple" viewBox="0 0 240 100" fill="none" aria-hidden="true"><g class="cat-left"><path d="M82 90c-24 0-30-15-26-35l-5-27 21 12 19-12-2 30c13 18 9 32-7 32Z" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><path d="M80 61h2m-17 0h2m5 9 3 2 3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="cat-right"><path d="M158 90c24 0 30-15 26-35l5-27-21 12-19-12 2 30c-13 18-9 32 7 32Z" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><path d="M158 61h2m13 0h2m-13 9 3 2 3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="heart-tails" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M87 87c14 0 31-10 33-20-45-26-25-60-9-43 5 5 8 12 9 15"/><path d="M153 87c-14 0-31-10-33-20 45-26 25-60 9-43-5 5-8 12-9 15"/></g></svg>
       <p role="status">{{ 'Good things come in pairs. So do we.' if language == 'en' else 'Najlepsze rzeczy chodzą parami. My też.' }}<br><strong>{{ 'Two hearts. One favourite sunny spot.' if language == 'en' else 'Dwa serca. Jeden ulubiony parapet.' }}</strong></p>
     </div></div>
+    {% if request.endpoint == 'index' and ceremony.name and ceremony.address %}
+    <p class="map-privacy-link"><a href="#prywatnosc-mapy">{{ _('Prywatność i cookies mapy') }}</a></p>
+    {% endif %}
     <p class="credit">{{ _('Realizacja:') }} <a href="https://banas.dev" target="_blank" rel="noopener noreferrer nofollow">banas.dev</a></p></footer>
 </body>
 </html>

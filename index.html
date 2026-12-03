@@ -59,8 +59,19 @@
     <p class="ceremony-time">14:00</p><p class="muted small">{{ _('Piątek, 27 sierpnia 2027 r.') }}</p>
     {% if ceremony.name %}<h3>{{ ceremony.name }}</h3><p class="muted pre-line">{{ ceremony.address }}</p>
     {% if ceremony.address %}
-    <iframe class="ceremony-map" src="{{ map_embed_url }}" title="{{ _('Mapa dojazdu do kościoła') }}" width="600" height="280" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
-    <a class="button button-outline" href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{{ _('Sprawdź dojazd ↗') }}</a>
+    <div class="map-consent" id="prywatnosc-mapy" data-map-consent>
+      <p class="field-help" id="map-privacy-info">{{ _('Mapa jest wyłączona, dopóki jej nie włączysz. Po włączeniu przeglądarka połączy się z Google. Google otrzyma Twój adres IP i może używać plików cookie. Nie zapamiętujemy Twojej zgody.') }}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">{{ _('Polityka prywatności Google ↗') }}</a>
+      </p>
+      <button class="button button-outline" type="button" aria-controls="ceremony-map-content"
+          aria-expanded="false" aria-describedby="map-privacy-info" data-map-toggle
+          data-enable="{{ _('Zgadzam się i pokaż mapę Google') }}" data-disable="{{ _('Wyłącz mapę') }}" hidden>{{ _('Zgadzam się i pokaż mapę Google') }}</button>
+      <div id="ceremony-map-content" hidden></div>
+      <template id="ceremony-map-template">
+        <iframe class="ceremony-map" src="{{ map_embed_url }}" title="{{ _('Mapa dojazdu do kościoła') }}" width="600" height="280" referrerpolicy="no-referrer" allowfullscreen></iframe>
+      </template>
+    </div>
+    <a class="button button-outline" href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{{ _('Otwórz trasę w Google Maps ↗') }}</a>
     {% endif %}
     {% else %}<p class="muted">{{ _('Nazwę i adres kościoła podamy tutaj wkrótce.') }}</p>{% endif %}
     <a class="button button-outline" href="{{ url_for('ceremony_ics') }}" download>{{ _('Dodaj do kalendarza') }}</a>

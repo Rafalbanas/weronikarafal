@@ -1,5 +1,9 @@
 {% extends 'templates/base.html' %}
 {% block title %}{{ _('Dla zaproszonych · Weronika & Rafał') }}{% endblock %}
+{% block page_scripts %}
+  <script src="{{ asset_url('jsqr.min.js') }}" defer></script>
+  <script src="{{ asset_url('qr-login.js') }}" defer></script>
+{% endblock %}
 {% block content %}
 <section class="login-section">
   <a class="back-link" href="{{ url_for('index') }}">{{ _('← Wróć do ceremonii') }}</a>
@@ -8,7 +12,7 @@
     <h1>{{ _('Miło Was widzieć') }}</h1>
     <p class="muted">{{ _('Wpisz indywidualny kod z zaproszenia, aby potwierdzić obecność i poznać szczegóły naszego dnia.') }}</p>
     {% if error %}<p class="notice notice-error" role="alert">{{ _(error) }}</p>{% endif %}
-    <form method="post" action="{{ url_for('login') }}" class="form-stack">
+    <form method="post" action="{{ url_for('login') }}" class="form-stack" id="guest-login-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="code">{{ _('Kod z zaproszenia') }}</label>
       <input id="code" name="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required maxlength="64" placeholder="{{ _('Wpisz swój kod') }}" aria-describedby="codeHelp">
@@ -16,6 +20,24 @@
       <p id="codeHelp" class="field-help">{{ _('Kod jest przypisany do osoby lub pary. Nie masz kodu? Skontaktuj się z Weroniką lub Rafałem.') }}</p>
       <button class="button" type="submit">{{ _('Wejdź do strefy gości') }} <span aria-hidden="true">→</span></button>
     </form>
+    <section class="qr-login" data-qr-login hidden aria-labelledby="qr-login-title"
+        data-scanned="{{ _('Kod odczytany. Wybierz „Wejdź do strefy gości”, aby się zalogować.') }}"
+        data-camera-error="{{ _('Nie udało się uruchomić aparatu. Wybierz zdjęcie QR lub wpisz kod ręcznie.') }}"
+        data-camera-ready="{{ _('Umieść kod QR w kadrze.') }}"
+        data-camera-timeout="{{ _('Aparat został wyłączony. Możesz znów go uruchomić lub wybrać zdjęcie.') }}"
+        data-file-error="{{ _('Nie odczytano kodu. Wybierz wyraźne zdjęcie QR w formacie PNG, JPEG lub WebP (do 12 MB).') }}"
+        data-invalid="{{ _('To nie jest kod QR zaproszenia. Użyj QR otrzymanego od pary młodej.') }}">
+      <h2 id="qr-login-title">{{ _('Masz kod QR?') }}</h2>
+      <p class="field-help">{{ _('Zdjęcie i obraz z aparatu nie są wysyłane. Po skanie potwierdź logowanie przyciskiem formularza.') }}</p>
+      <div class="admin-action-buttons">
+        <button class="button button-small button-outline" type="button" data-qr-start hidden aria-controls="qr-camera">{{ _('Włącz aparat') }}</button>
+        <button class="button button-small button-outline" type="button" data-qr-stop hidden aria-controls="qr-camera">{{ _('Wyłącz aparat') }}</button>
+      </div>
+      <video id="qr-camera" class="qr-camera" playsinline muted hidden aria-label="{{ _('Podgląd aparatu do skanowania QR') }}"></video>
+      <label for="qr-file">{{ _('Wybierz zdjęcie kodu QR') }}</label>
+      <input id="qr-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="field-help" data-qr-status role="status"></p>
+    </section>
     <p class="field-help admin-help">{{ _('Weronika i Rafał:') }} <a href="{{ url_for('admin_login') }}">{{ _('panel pary młodej') }}</a></p>
   </div>
 </section>

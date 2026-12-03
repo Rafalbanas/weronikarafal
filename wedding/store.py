@@ -100,6 +100,10 @@ def normalize_code(code):
     return "".join(code.split()).replace("-", "").lower()
 
 
+def format_code(code):
+    return "-".join(code[i:i+4] for i in range(0, len(code), 4))
+
+
 def validate_household(name, partner_name="", children=None):
     children = [] if children is None else children
     if not isinstance(children, list) or len(children) > 20:
@@ -123,10 +127,10 @@ def invitation(db, name, companion=False, guest_id=None, code=None, partner_name
             (guest_id, name, generate_password_hash(code), int(companion), code[:16], partner_name,
              json.dumps(children, ensure_ascii=False)))
         db.execute("DELETE FROM sessions WHERE guest_id=?", (guest_id,))
-    return guest_id, "-".join(code[i:i+4] for i in range(0, len(code), 4))
+    return guest_id, format_code(code)
 
 
-def authenticate_invitation(db, code):
+def authenticate_invitation(db, code, *, upgrade_legacy=True):
     code = normalize_code(code)
     if re.fullmatch(r"[a-f0-9]{48}", code):
         person = db.execute("SELECT * FROM guests WHERE code_id=? AND active=1", (code[:16],)).fetchone()
@@ -140,10 +144,20 @@ def authenticate_invitation(db, code):
             return person
         person = db.execute("SELECT * FROM guests WHERE code_id IS NULL AND code_hash=? AND active=1", (digest(code),)).fetchone()
         if person:
+            if not upgrade_legacy:  # Drawing an existing QR does not change the invitation.
+                return person
+            new_hash = generate_password_hash(code)
             with db:
-                db.execute("UPDATE guests SET code_hash=?, code_id=? WHERE id=?",
-                           (generate_password_hash(code), code[:8], person["id"]))
-            return person
+                updated = db.execute("""UPDATE guests SET code_hash=?, code_id=?
+                    WHERE id=? AND active=1 AND code_id IS NULL AND code_hash=?""",
+                    (new_hash, code[:8], person["id"], person["code_hash"])).rowcount
+            if updated:
+                return dict(person, code_hash=new_hash, code_id=code[:8])
+            # Another legacy login may have upgraded the hash concurrently.
+            current = db.execute("SELECT * FROM guests WHERE id=? AND code_id=? AND active=1",
+                                 (person["id"], code[:8])).fetchone()
+            if current and check_password_hash(current["code_hash"], code):
+                return current
     return None
 
 

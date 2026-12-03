@@ -24,8 +24,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from wedding.store import allow_request, connect, details, digest, initialize, normalize_code, invitation, revoke, authenticate_invitation
 from wedding.store import media_count, media_list, media_record, record_media_batch, remove_media, MediaLimitExceeded, media_page
 from wedding import translate
+from wedding.qr import invitation_qr_data_uri
 from wedding.store import issue_admin_recovery, recovery_code
-from wedding.store import validate_household
+from wedding.store import format_code, validate_household
 
 ROOT = Path(__file__).resolve().parent
 DIETS = {"standard": "Standardowa", "vegetarian": "Wegetariańska", "vegan": "Wegańska",
@@ -124,7 +125,7 @@ def create_app(config=None):
     assets = ROOT / "public/assets" if (ROOT / "public/assets").exists() else ROOT / "assets"
     app = Flask(__name__, template_folder=str(ROOT), static_folder=str(assets), static_url_path="/assets")
     asset_versions = {name: hashlib.sha256((assets / name).read_bytes()).hexdigest()[:16]
-                      for name in ("site.css", "site.js", "favicon.svg")}
+                      for name in ("site.css", "site.js", "favicon.svg", "jsqr.min.js", "qr-login.js")}
 
     @app.template_global()
     def asset_url(filename):
@@ -258,6 +259,8 @@ def create_app(config=None):
 
     @app.after_request
     def headers(response):
+        qr_scanner = request.endpoint == "login" and response.status_code in {200, 401}
+        image_sources = "'self' data: blob:" if qr_scanner else "'self' data:"
         response.headers["Content-Language"] = g.get("language", "pl")
         if request.method == "GET" and request.args.get("lang") in {"pl", "en"}:
             response.set_cookie("__Host-wedding-language", request.args["lang"],
@@ -267,13 +270,17 @@ def create_app(config=None):
             "Pragma": "no-cache", "Vary": "Cookie",
             "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
             "Referrer-Policy": "same-origin",
-            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+            "Permissions-Policy": ("camera=(self)" if qr_scanner else "camera=()")
+                + ", microphone=(), geolocation=()",
             "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
-                "img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; "
+                f"img-src {image_sources}; media-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; "
                 "frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
         })
         if request.endpoint not in {"index", "robots"} or response.status_code != 200:
             response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        if request.endpoint == "index":
+            # The external map/directions links should not trigger speculative DNS lookups.
+            response.headers["X-DNS-Prefetch-Control"] = "off"
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
@@ -417,6 +424,10 @@ def create_app(config=None):
                                                     children + [""] * (count - len(children)))
         return name, partner, kind == "plusone", children
 
+    def show_invitation_code(code, name, *, code_existing=False):
+        return render_template("templates/admin_code.html", code=code, name=name,
+                               qr_image=invitation_qr_data_uri(code), code_existing=code_existing)
+
     @app.post("/admin/guests")
     @require_admin
     def admin_add_guest():
@@ -428,7 +439,7 @@ def create_app(config=None):
         except (ValueError, sqlite3.IntegrityError):
             flash("Nie zapisano zaproszenia. Sprawdź dane osób i liczbę dzieci (0–20). Para wymaga danych obu osób; osoba towarzysząca nie wymaga danych. Własny kod musi mieć 48 znaków 0–9 / a–f i być unikalny.")
         else:
-            return render_template("templates/admin_code.html", code=code, name=name + (" & " + partner if partner else ""))
+            return show_invitation_code(code, name + (" & " + partner if partner else ""))
         return redirect(url_for("admin"), code=303)
 
     @app.post("/admin/guests/<guest_id>")
@@ -439,10 +450,19 @@ def create_app(config=None):
             abort(404)
         action = request.form.get("action")
         try:
-            if action == "rotate":
+            if action in {"qr", "rotate"}:
+                limited("admin-write", [("user:"+g.admin["username"], 60, 60)])
+                display_name = person["name"] + (" & " + person["partner_name"] if person["partner_name"] else "")
+            if action == "qr":
+                submitted = request.form.get("code", "")
+                code = normalize_code(submitted) if len(submitted) <= 64 else ""
+                verified = authenticate_invitation(db(), code, upgrade_legacy=False)
+                if verified and verified["id"] == guest_id:
+                    return show_invitation_code(format_code(code), display_name, code_existing=True)
+                flash("Kod nie pasuje do tego aktywnego zaproszenia.")
+            elif action == "rotate":
                 _, code = invitation(db(), person["name"], person["allows_companion"], guest_id)
-                return render_template("templates/admin_code.html", code=code,
-                                       name=person["name"] + (" & " + person["partner_name"] if person["partner_name"] else ""))
+                return show_invitation_code(code, display_name)
             elif action == "revoke":
                 revoke(db(), guest_id)
                 flash("Zaproszenie wyłączone. Odpowiedź została zachowana.")
@@ -484,7 +504,7 @@ def create_app(config=None):
         ceremony = details(app.config["DETAILS"])["ceremony"]
         map_query = ", ".join(value for value in (ceremony["name"], ceremony["address"]) if value)
         return render_template("index.html", ceremony=ceremony,
-            map_url="https://www.google.com/maps/search/?"+urlencode({"api": 1, "query": map_query}),
+            map_url="https://www.google.com/maps/dir/?"+urlencode({"api": 1, "destination": map_query}),
             map_embed_url="https://www.google.com/maps?"+urlencode({"q": map_query, "output": "embed", "z": 16}))
 
     @app.get("/ceremony.ics")
@@ -509,17 +529,24 @@ def create_app(config=None):
                 sid = secrets.token_urlsafe(32)
                 now = int(time.time())
                 with db():
-                    # Successful guests sharing a Wi-Fi network do not consume
-                    # each other's failed-login budget. The global cap remains.
-                    db().execute("UPDATE throttle SET attempts=max(0, attempts-1) WHERE bucket=?", (limits[0][0],))
-                    db().execute("DELETE FROM sessions WHERE expires_at<=?", (now,))
-                    if isinstance(session.get("admin_sid"), str):
-                        db().execute("DELETE FROM admin_sessions WHERE token_hash=?", (digest(session["admin_sid"]),))
-                    db().execute("INSERT INTO sessions VALUES (?, ?, ?)", (digest(sid), person["id"], now+8*3600))
-                session.clear()
-                session.permanent = True
-                session["sid"] = sid
-                return redirect(url_for("guest"), code=303)
+                    # Check the verified hash again as part of the write. A
+                    # concurrent rotation/revocation must not let an old code
+                    # create a session after the existing sessions were deleted.
+                    issued = db().execute("""INSERT INTO sessions
+                        SELECT ?, id, ? FROM guests WHERE id=? AND active=1 AND code_hash=?""",
+                        (digest(sid), now+8*3600, person["id"], person["code_hash"])).rowcount
+                    if issued:
+                        # Successful guests sharing a Wi-Fi network do not consume
+                        # each other's failed-login budget. The global cap remains.
+                        db().execute("UPDATE throttle SET attempts=max(0, attempts-1) WHERE bucket=?", (limits[0][0],))
+                        db().execute("DELETE FROM sessions WHERE expires_at<=?", (now,))
+                        if isinstance(session.get("admin_sid"), str):
+                            db().execute("DELETE FROM admin_sessions WHERE token_hash=?", (digest(session["admin_sid"]),))
+                if issued:
+                    session.clear()
+                    session.permanent = True
+                    session["sid"] = sid
+                    return redirect(url_for("guest"), code=303)
             error = "Nie udało się zalogować. Sprawdź kod z zaproszenia i spróbuj ponownie."
         return render_template("templates/login.html", error=error), 401 if error else 200
 
